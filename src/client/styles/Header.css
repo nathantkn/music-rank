@@ -106,3 +106,21 @@
     padding: 14px var(--gutter-narrow) 0;
   }
 }
+
+/* Year-end Wrapped — a limited-run link, so it gets its own finish instead of
+   the accent fill. */
+.site-nav-link--wrapped {
+  position: relative;
+  color: transparent;
+  background: linear-gradient(100deg, #C6F432, #FF4FA3 55%, #7B5CFF);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-weight: 800;
+}
+
+.site-nav-link--wrapped:hover {
+  color: transparent;
+  background: linear-gradient(100deg, #C6F432, #FF4FA3 55%, #7B5CFF);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

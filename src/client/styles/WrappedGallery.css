@@ -1,0 +1,483 @@
+/* Wrapped gallery — every edition as a card. The current year leads as a wide
+   feature card; past years sit in a grid beneath it. Each card shares a
+   view-transition-name with its story, so opening and closing morph between
+   the two. */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
+.wg {
+  --wg-serif: 'Instrument Serif', Georgia, serif;
+  --wg-ease: cubic-bezier(0.2, 0.9, 0.2, 1);
+  /* --yr-a/b/c come from the edition (lib/wrapped.js) — set on .wg for the
+     page and on each card for itself. These are only the fallback. */
+  --yr-a: #C6F432;
+  --yr-b: #FF4FA3;
+  --yr-c: #2D46FF;
+
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px var(--gutter) 96px;
+}
+
+.wg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40vmax 40vmax at 85% -10%, color-mix(in srgb, var(--yr-b) 22%, transparent), transparent 60%),
+    radial-gradient(36vmax 36vmax at 0% 100%, color-mix(in srgb, var(--yr-c) 20%, transparent), transparent 60%),
+    radial-gradient(24vmax 24vmax at 50% 50%, color-mix(in srgb, var(--yr-a) 5%, transparent), transparent 70%);
+}
+
+/* ---- Heading ------------------------------------------------------------ */
+
+.wg-head {
+  margin-bottom: 36px;
+  animation: wg-rise 0.8s var(--wg-ease) backwards;
+}
+
+.wg-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.wg-title {
+  margin-top: 6px;
+  font-family: var(--wg-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(72px, 12vw, 148px);
+  /* Room for the descender on the p's before the line underneath. */
+  line-height: 1.05;
+  padding-bottom: 0.04em;
+  letter-spacing: -0.02em;
+  background: linear-gradient(100deg, var(--yr-a), var(--yr-b) 50%, var(--yr-c));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wg-lede {
+  margin-top: 14px;
+  max-width: 460px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.wg-section {
+  margin: 56px 0 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.wg-empty {
+  padding: 48px 0;
+  color: var(--text-3);
+}
+
+/* ---- Cards -------------------------------------------------------------- */
+
+.wg-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 220px auto;
+  overflow: hidden;
+  border-radius: 28px;
+  color: #F7F5F0;
+  background:
+    linear-gradient(#111019, #111019) padding-box,
+    linear-gradient(140deg, var(--yr-a), var(--yr-b) 45%, var(--yr-c)) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  transition: transform 0.45s var(--wg-ease), box-shadow 0.45s var(--wg-ease);
+}
+
+.wg-card:hover {
+  color: #F7F5F0;
+  transform: translateY(-6px);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55), 0 0 80px color-mix(in srgb, var(--yr-b) 22%, transparent);
+}
+
+.wg-card--featured {
+  grid-template-rows: none;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 440px;
+}
+
+.wg-card--skeleton {
+  min-height: 440px;
+  background:
+    linear-gradient(100deg, #111019 30%, #1a1826 50%, #111019 70%) padding-box,
+    linear-gradient(140deg, #2a2a35, #2a2a35) border-box;
+  background-size: 200% 100%, 100% 100%;
+  animation: wg-shimmer 1.4s linear infinite;
+}
+
+/* ---- Card art: tilted cover wall with the year over it ----------------- */
+
+.wg-card-art {
+  position: relative;
+  overflow: hidden;
+  background: #0A0A10;
+}
+
+.wg-wall {
+  position: absolute;
+  inset: -30%;
+  transform: rotate(-12deg);
+  transition: transform 1.2s var(--wg-ease);
+}
+
+.wg-card:hover .wg-wall {
+  transform: rotate(-9deg) scale(1.06);
+}
+
+.wg-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  height: 100%;
+  align-content: center;
+}
+
+.wg-wall-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.wg-wall--empty {
+  inset: 0;
+  transform: none;
+  background: linear-gradient(140deg, var(--yr-b), var(--yr-c));
+}
+
+/* Tint the wall so the year reads over any set of covers. */
+.wg-card-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--yr-b) 55%, transparent), color-mix(in srgb, var(--yr-c) 55%, transparent)),
+    linear-gradient(to top, rgba(17, 16, 25, 0.95), transparent 55%);
+  mix-blend-mode: multiply;
+}
+
+.wg-card--featured .wg-card-art::after {
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--yr-b) 50%, transparent), color-mix(in srgb, var(--yr-c) 55%, transparent)),
+    linear-gradient(to left, rgba(17, 16, 25, 0.95), transparent 45%);
+}
+
+.wg-card-year {
+  position: absolute;
+  left: 22px;
+  bottom: 10px;
+  z-index: 1;
+  font-size: clamp(72px, 9vw, 120px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.07em;
+  color: #F7F5F0;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.wg-card--featured .wg-card-year {
+  bottom: 22px;
+  left: 28px;
+  font-size: clamp(96px, 13vw, 184px);
+}
+
+/* ---- Card body ---------------------------------------------------------- */
+
+.wg-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+}
+
+.wg-card--featured .wg-card-body {
+  justify-content: center;
+  padding: 36px 36px 36px 28px;
+}
+
+.wg-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wg-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 240, 0.7);
+}
+
+.wg-tag--live {
+  border-color: color-mix(in srgb, var(--yr-a) 50%, transparent);
+  color: var(--yr-a);
+}
+
+.wg-tag--live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--yr-a);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--yr-a) 60%, transparent);
+  animation: wg-pulse 1.8s ease-out infinite;
+}
+
+.wg-card-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.wg-card-title span {
+  font-family: var(--wg-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.35em;
+}
+
+.wg-card--featured .wg-card-title {
+  font-size: clamp(30px, 3.4vw, 42px);
+}
+
+.wg-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wg-card-stats dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 240, 0.5);
+}
+
+.wg-card-stats dd {
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.wg-card-tops {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.wg-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wg-top > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wg-top-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 240, 0.5);
+}
+
+.wg-top-name {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.wg-thumb {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(140deg, var(--yr-b), var(--yr-c));
+  font-weight: 800;
+}
+
+.wg-thumb--round {
+  border-radius: 50%;
+}
+
+.wg-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wg-play {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 12px 20px 12px 12px;
+  border-radius: 999px;
+  background: #F7F5F0;
+  color: #111019;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 0.25s var(--wg-ease), background 0.25s ease;
+}
+
+.wg-play-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--yr-a);
+  font-size: 11px;
+  padding-left: 2px;
+}
+
+.wg-card:hover .wg-play {
+  transform: scale(1.04);
+  background: #fff;
+}
+
+/* ---- Past years --------------------------------------------------------- */
+
+.wg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 22px;
+}
+
+.wg-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 26px 28px;
+  border-radius: 22px;
+  border: 1.5px dashed var(--border-strong);
+  color: var(--text-4);
+  font-size: 15px;
+}
+
+.wg-placeholder-icon {
+  font-size: 22px;
+  color: var(--text-3);
+}
+
+/* ---- Story ↔ card morph ------------------------------------------------- */
+
+/* Slightly slower than the browser default so the shrink reads as a gesture
+   rather than a flicker. Only Wrapped navigations opt into view transitions,
+   so this doesn't touch the rest of the app. */
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.4s;
+}
+
+/* ---- Keyframes ---------------------------------------------------------- */
+
+@keyframes wg-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes wg-pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--yr-a) 60%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+@keyframes wg-shimmer {
+  from { background-position: 200% 0, 0 0; }
+  to   { background-position: -200% 0, 0 0; }
+}
+
+/* ---- Responsive --------------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .wg-card--featured {
+    grid-template-columns: none;
+    grid-template-rows: 260px auto;
+    min-height: 0;
+  }
+
+  .wg-card--featured .wg-card-art::after {
+    background:
+      linear-gradient(160deg, color-mix(in srgb, var(--yr-b) 50%, transparent), color-mix(in srgb, var(--yr-c) 55%, transparent)),
+      linear-gradient(to top, rgba(17, 16, 25, 0.95), transparent 55%);
+  }
+
+  .wg-card--featured .wg-card-body {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .wg {
+    padding: 32px var(--gutter-narrow) 72px;
+  }
+
+  .wg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-head,
+  .wg-wall,
+  .wg-tag--live i {
+    animation: none;
+    transition: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

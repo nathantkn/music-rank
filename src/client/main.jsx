@@ -15,6 +15,8 @@ import EditNominations from './views/EditNominations.jsx';
 import StatsPage from './views/StatsPage.jsx';
 import ArtistsView from './views/ArtistsView.jsx';
 import ArtistDetail from './views/ArtistDetail.jsx';
+import WrappedView from './views/WrappedView.jsx';
+import WrappedGallery from './views/WrappedGallery.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -32,6 +34,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="/artists" element={<ArtistsView />} />
               <Route path="/artists/:artistId" element={<ArtistDetail />} />
               <Route path="/stats" element={<StatsPage />} />
+              <Route path="/wrapped" element={<WrappedGallery />} />
+              <Route path="/wrapped/:year" element={<WrappedView />} />
             </Routes>
           </ConnectionGuard>
         </ToastProvider>

@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/nominate', label: 'Nominate' },
   { to: '/artists', label: 'Artists' },
   { to: '/stats', label: 'Records' },
+  { to: '/wrapped', label: 'Wrapped', special: true },
 ]
 
 // Cycles stays highlighted on the two drill-in routes (/cycles/:id and
@@ -26,11 +27,11 @@ export default function Header() {
         <span className="site-brand-name">CycleBoard</span>
       </Link>
       <nav className="site-nav">
-        {NAV_ITEMS.map(({ to, label }) => (
+        {NAV_ITEMS.map(({ to, label, special }) => (
           <Link
             key={to}
             to={to}
-            className={`site-nav-link ${isActive(to, pathname) ? 'active' : ''}`}
+            className={`site-nav-link ${special ? 'site-nav-link--wrapped' : ''} ${isActive(to, pathname) ? 'active' : ''}`}
           >
             {label}
           </Link>

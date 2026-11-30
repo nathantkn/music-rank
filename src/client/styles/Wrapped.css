@@ -1,0 +1,2727 @@
+/* CycleBoard Wrapped — a full-screen, story-style year in review.
+   Every slide swaps the whole palette through the theme variables below, so a
+   new slide only needs a theme class, never its own colour rules. */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
+.wrapped {
+  --wr-bg: #0A0A10;
+  --wr-ink: #F7F5F0;
+  --wr-muted: rgba(247, 245, 240, 0.66);
+  --wr-accent: #C6F432;
+  --wr-card: rgba(255, 255, 255, 0.07);
+  --wr-line: rgba(255, 255, 255, 0.16);
+  --wr-shape-a: #FF4FA3;
+  --wr-shape-b: #7B5CFF;
+  --wr-shape-c: #C6F432;
+  --wr-serif: 'Instrument Serif', Georgia, serif;
+
+  /* The edition's signature colours (lib/wrapped.js), set inline on the root.
+     These are only the fallback. */
+  --yr-a: #C6F432;
+  --yr-b: #FF4FA3;
+  --yr-c: #2D46FF;
+  --wr-ease: cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  color: var(--wr-ink);
+  background: var(--wr-bg);
+  font-family: var(--font-ui);
+  transition: background-color 0.6s var(--wr-ease), color 0.4s ease;
+  user-select: none;
+}
+
+/* ---- Themes ------------------------------------------------------------- */
+
+.wr-theme-intro,
+.wr-theme-finale {
+  --wr-bg: #08080D;
+  --wr-accent: var(--yr-a);
+  --wr-shape-a: var(--yr-b);
+  --wr-shape-b: var(--yr-c);
+  --wr-shape-c: var(--yr-a);
+}
+
+.wr-theme-lime {
+  --wr-bg: #C6F432;
+  --wr-ink: #12101A;
+  --wr-muted: rgba(18, 16, 26, 0.68);
+  --wr-accent: #12101A;
+  --wr-card: rgba(18, 16, 26, 0.08);
+  --wr-line: rgba(18, 16, 26, 0.2);
+  --wr-shape-a: #12101A;
+  --wr-shape-b: #FF4FA3;
+  --wr-shape-c: #F7F5F0;
+}
+
+.wr-theme-pink {
+  --wr-bg: #FF4FA3;
+  --wr-ink: #1A0712;
+  --wr-muted: rgba(26, 7, 18, 0.7);
+  --wr-accent: #1A0712;
+  --wr-card: rgba(26, 7, 18, 0.1);
+  --wr-line: rgba(26, 7, 18, 0.22);
+  --wr-shape-a: #FFD23F;
+  --wr-shape-b: #1A0712;
+  --wr-shape-c: #FF9BCB;
+}
+
+.wr-theme-violet {
+  --wr-bg: #2A0E5A;
+  --wr-accent: #FF4FA3;
+  --wr-shape-a: #FF4FA3;
+  --wr-shape-b: #5B2BD1;
+  --wr-shape-c: #C6F432;
+}
+
+.wr-theme-orange {
+  --wr-bg: #FF6B2C;
+  --wr-ink: #1C0A02;
+  --wr-muted: rgba(28, 10, 2, 0.7);
+  --wr-accent: #1C0A02;
+  --wr-card: rgba(28, 10, 2, 0.1);
+  --wr-line: rgba(28, 10, 2, 0.22);
+  --wr-shape-a: #FFD23F;
+  --wr-shape-b: #2A0E5A;
+  --wr-shape-c: #FFB08A;
+}
+
+.wr-theme-cream {
+  --wr-bg: #F3EBDD;
+  --wr-ink: #17140F;
+  --wr-muted: rgba(23, 20, 15, 0.62);
+  --wr-accent: #FF6B2C;
+  --wr-card: rgba(23, 20, 15, 0.06);
+  --wr-line: rgba(23, 20, 15, 0.16);
+  --wr-shape-a: #FF6B2C;
+  --wr-shape-b: #2D46FF;
+  --wr-shape-c: #FF4FA3;
+}
+
+.wr-theme-blue {
+  --wr-bg: #2D46FF;
+  --wr-accent: #C6F432;
+  --wr-card: rgba(255, 255, 255, 0.1);
+  --wr-line: rgba(255, 255, 255, 0.22);
+  --wr-shape-a: #C6F432;
+  --wr-shape-b: #0F1A8C;
+  --wr-shape-c: #FF4FA3;
+}
+
+.wr-theme-green {
+  --wr-bg: #0B4D33;
+  --wr-accent: #7DFFB2;
+  --wr-shape-a: #7DFFB2;
+  --wr-shape-b: #FFD23F;
+  --wr-shape-c: #1C8A5C;
+}
+
+.wr-theme-yellow {
+  --wr-bg: #FFD23F;
+  --wr-ink: #1A1400;
+  --wr-muted: rgba(26, 20, 0, 0.68);
+  --wr-accent: #2D46FF;
+  --wr-card: rgba(26, 20, 0, 0.08);
+  --wr-line: rgba(26, 20, 0, 0.2);
+  --wr-shape-a: #FF6B2C;
+  --wr-shape-b: #2D46FF;
+  --wr-shape-c: #FFF3B8;
+}
+
+
+/* ---- Seasons (shared by every edition) --------------------------------- */
+
+.wr-theme-winter {
+  --wr-bg: #DCEBFF;
+  --wr-ink: #0B1A33;
+  --wr-muted: rgba(11, 26, 51, 0.64);
+  --wr-accent: #2F5BEA;
+  --wr-card: rgba(255, 255, 255, 0.55);
+  --wr-line: rgba(11, 26, 51, 0.14);
+  --wr-shape-a: #FFFFFF;
+  --wr-shape-b: #9CC3FF;
+  --wr-shape-c: #2F5BEA;
+}
+
+.wr-theme-spring {
+  --wr-bg: #FFE1EC;
+  --wr-ink: #2A0F1C;
+  --wr-muted: rgba(42, 15, 28, 0.64);
+  --wr-accent: #136B41;
+  --wr-card: rgba(255, 255, 255, 0.5);
+  --wr-line: rgba(42, 15, 28, 0.14);
+  --wr-shape-a: #FF8FB8;
+  --wr-shape-b: #8FE3A8;
+  --wr-shape-c: #FFF3A6;
+}
+
+.wr-theme-summer {
+  --wr-bg: #FFB627;
+  --wr-ink: #2A1400;
+  --wr-muted: rgba(42, 20, 0, 0.7);
+  --wr-accent: #8F1D06;
+  --wr-card: rgba(255, 255, 255, 0.3);
+  --wr-line: rgba(42, 20, 0, 0.18);
+  --wr-shape-a: #FF6B2C;
+  --wr-shape-b: #FFF0A0;
+  --wr-shape-c: #2DB7F5;
+}
+
+.wr-theme-fall {
+  --wr-bg: #7A2E12;
+  --wr-ink: #FFF3E6;
+  --wr-muted: rgba(255, 243, 230, 0.7);
+  --wr-accent: #FFB347;
+  --wr-card: rgba(255, 243, 230, 0.08);
+  --wr-line: rgba(255, 243, 230, 0.18);
+  --wr-shape-a: #C4521F;
+  --wr-shape-b: #FFB347;
+  --wr-shape-c: #4A1A08;
+}
+
+/* Story chapters: a dark, cinematic stage. The season shows through as the
+   accent, and the chapter's cover art is blown up behind it. */
+.wr-theme-chapter {
+  --wr-bg: #0C0B10;
+  --wr-accent: var(--yr-a);
+  --wr-card: rgba(255, 255, 255, 0.07);
+  --wr-line: rgba(255, 255, 255, 0.14);
+  --wr-shape-a: transparent;
+  --wr-shape-b: transparent;
+  --wr-shape-c: transparent;
+}
+
+/* ---- 2021 · Ink -------------------------------------------------------- */
+
+.wr-theme-paper {
+  --wr-bg: #F2F0EA;
+  --wr-ink: #111111;
+  --wr-muted: rgba(17, 17, 17, 0.68);
+  --wr-accent: #D0251B;
+  --wr-card: rgba(17, 17, 17, 0.08);
+  --wr-line: rgba(17, 17, 17, 0.2);
+  --wr-shape-a: #111111;
+  --wr-shape-b: #FF3B30;
+  --wr-shape-c: #D9D4C7;
+}
+
+.wr-theme-scarlet {
+  --wr-bg: #FF3B30;
+  --wr-ink: #1A0000;
+  --wr-muted: rgba(26, 0, 0, 0.68);
+  --wr-accent: #1A0000;
+  --wr-card: rgba(26, 0, 0, 0.08);
+  --wr-line: rgba(26, 0, 0, 0.2);
+  --wr-shape-a: #111111;
+  --wr-shape-b: #F2F0EA;
+  --wr-shape-c: #B3170F;
+}
+
+.wr-theme-ink {
+  --wr-bg: #111111;
+  --wr-accent: #FF5A4F;
+  --wr-card: rgba(255, 255, 255, 0.09);
+  --wr-line: rgba(255, 255, 255, 0.2);
+  --wr-shape-a: #FF3B30;
+  --wr-shape-b: #3A3A3A;
+  --wr-shape-c: #F2F0EA;
+}
+
+.wr-theme-bone {
+  --wr-bg: #E8E2D0;
+  --wr-ink: #141210;
+  --wr-muted: rgba(20, 18, 16, 0.68);
+  --wr-accent: #C4160C;
+  --wr-card: rgba(20, 18, 16, 0.08);
+  --wr-line: rgba(20, 18, 16, 0.2);
+  --wr-shape-a: #111111;
+  --wr-shape-b: #FF3B30;
+  --wr-shape-c: #F7F3E8;
+}
+
+.wr-theme-newsprint {
+  --wr-bg: #FAF7F0;
+  --wr-ink: #111111;
+  --wr-muted: rgba(17, 17, 17, 0.68);
+  --wr-accent: #C4160C;
+  --wr-card: rgba(17, 17, 17, 0.08);
+  --wr-line: rgba(17, 17, 17, 0.2);
+  --wr-shape-a: #FF3B30;
+  --wr-shape-b: #111111;
+  --wr-shape-c: #E3DDCC;
+}
+
+.wr-theme-vermilion {
+  --wr-bg: #E8432E;
+  --wr-ink: #1A0503;
+  --wr-muted: rgba(26, 5, 3, 0.68);
+  --wr-accent: #1A0503;
+  --wr-card: rgba(26, 5, 3, 0.08);
+  --wr-line: rgba(26, 5, 3, 0.2);
+  --wr-shape-a: #111111;
+  --wr-shape-b: #F2F0EA;
+  --wr-shape-c: #9C1F10;
+}
+
+.wr-theme-slate {
+  --wr-bg: #30343C;
+  --wr-accent: #FFB4AB;
+  --wr-card: rgba(255, 255, 255, 0.09);
+  --wr-line: rgba(255, 255, 255, 0.2);
+  --wr-shape-a: #FF3B30;
+  --wr-shape-b: #F2F0EA;
+  --wr-shape-c: #565C68;
+}
+
+.wr-theme-parchment {
+  --wr-bg: #EFE6D2;
+  --wr-ink: #1C150B;
+  --wr-muted: rgba(28, 21, 11, 0.68);
+  --wr-accent: #B3170F;
+  --wr-card: rgba(28, 21, 11, 0.08);
+  --wr-line: rgba(28, 21, 11, 0.2);
+  --wr-shape-a: #111111;
+  --wr-shape-b: #FF3B30;
+  --wr-shape-c: #D8CBAE;
+}
+
+/* ---- 2022 · Candy ------------------------------------------------------ */
+
+.wr-theme-bubblegum {
+  --wr-bg: #FF7AD9;
+  --wr-ink: #2A0420;
+  --wr-muted: rgba(42, 4, 32, 0.68);
+  --wr-accent: #2A0420;
+  --wr-card: rgba(42, 4, 32, 0.08);
+  --wr-line: rgba(42, 4, 32, 0.2);
+  --wr-shape-a: #7CF3FF;
+  --wr-shape-b: #9B6BFF;
+  --wr-shape-c: #FFD1F2;
+}
+
+.wr-theme-aqua {
+  --wr-bg: #7CF3FF;
+  --wr-ink: #04232A;
+  --wr-muted: rgba(4, 35, 42, 0.68);
+  --wr-accent: #04232A;
+  --wr-card: rgba(4, 35, 42, 0.08);
+  --wr-line: rgba(4, 35, 42, 0.2);
+  --wr-shape-a: #FF7AD9;
+  --wr-shape-b: #9B6BFF;
+  --wr-shape-c: #D8FCFF;
+}
+
+.wr-theme-grape {
+  --wr-bg: #2E0F4F;
+  --wr-accent: #7CF3FF;
+  --wr-card: rgba(255, 255, 255, 0.09);
+  --wr-line: rgba(255, 255, 255, 0.2);
+  --wr-shape-a: #FF7AD9;
+  --wr-shape-b: #9B6BFF;
+  --wr-shape-c: #7CF3FF;
+}
+
+.wr-theme-lilac {
+  --wr-bg: #B89BFF;
+  --wr-ink: #1A0B3A;
+  --wr-muted: rgba(26, 11, 58, 0.68);
+  --wr-accent: #1A0B3A;
+  --wr-card: rgba(26, 11, 58, 0.08);
+  --wr-line: rgba(26, 11, 58, 0.2);
+  --wr-shape-a: #7CF3FF;
+  --wr-shape-b: #FF7AD9;
+  --wr-shape-c: #E6DCFF;
+}
+
+.wr-theme-cotton {
+  --wr-bg: #FFE8F6;
+  --wr-ink: #2A0420;
+  --wr-muted: rgba(42, 4, 32, 0.68);
+  --wr-accent: #B0126F;
+  --wr-card: rgba(42, 4, 32, 0.08);
+  --wr-line: rgba(42, 4, 32, 0.2);
+  --wr-shape-a: #FF7AD9;
+  --wr-shape-b: #7CF3FF;
+  --wr-shape-c: #9B6BFF;
+}
+
+.wr-theme-berry {
+  --wr-bg: #8A1460;
+  --wr-accent: #7CF3FF;
+  --wr-card: rgba(255, 255, 255, 0.09);
+  --wr-line: rgba(255, 255, 255, 0.2);
+  --wr-shape-a: #FF7AD9;
+  --wr-shape-b: #4A0A33;
+  --wr-shape-c: #7CF3FF;
+}
+
+.wr-theme-deepsea {
+  --wr-bg: #06324A;
+  --wr-accent: #FF7AD9;
+  --wr-card: rgba(255, 255, 255, 0.09);
+  --wr-line: rgba(255, 255, 255, 0.2);
+  --wr-shape-a: #7CF3FF;
+  --wr-shape-b: #FF7AD9;
+  --wr-shape-c: #0E5A80;
+}
+
+.wr-theme-soda {
+  --wr-bg: #D6FF7A;
+  --wr-ink: #1A2400;
+  --wr-muted: rgba(26, 36, 0, 0.68);
+  --wr-accent: #8A1460;
+  --wr-card: rgba(26, 36, 0, 0.08);
+  --wr-line: rgba(26, 36, 0, 0.2);
+  --wr-shape-a: #FF7AD9;
+  --wr-shape-b: #7CF3FF;
+  --wr-shape-c: #9B6BFF;
+}
+
+/* ---- 2023 · Jade -------------------------------------------------------- */
+
+.wr-theme-jade {
+  --wr-bg: #1FBF8F;
+  --wr-ink: #02261A;
+  --wr-muted: rgba(2, 38, 26, 0.7);
+  --wr-accent: #02261A;
+  --wr-card: rgba(2, 38, 26, 0.1);
+  --wr-line: rgba(2, 38, 26, 0.22);
+  --wr-shape-a: #F9F871;
+  --wr-shape-b: #1F4FE0;
+  --wr-shape-c: #B8F5DF;
+}
+
+.wr-theme-lemon {
+  --wr-bg: #F9F871;
+  --wr-ink: #14240A;
+  --wr-muted: rgba(20, 36, 10, 0.7);
+  --wr-accent: #14240A;
+  --wr-card: rgba(20, 36, 10, 0.08);
+  --wr-line: rgba(20, 36, 10, 0.2);
+  --wr-shape-a: #1FBF8F;
+  --wr-shape-b: #1F4FE0;
+  --wr-shape-c: #FFFDD0;
+}
+
+.wr-theme-forest {
+  --wr-bg: #0D3B2E;
+  --wr-accent: #F9F871;
+  --wr-shape-a: #F9F871;
+  --wr-shape-b: #1FBF8F;
+  --wr-shape-c: #1F4FE0;
+}
+
+.wr-theme-cobalt {
+  --wr-bg: #1F4FE0;
+  --wr-accent: #F9F871;
+  --wr-card: rgba(255, 255, 255, 0.1);
+  --wr-line: rgba(255, 255, 255, 0.22);
+  --wr-shape-a: #F9F871;
+  --wr-shape-b: #0A1A4A;
+  --wr-shape-c: #1FBF8F;
+}
+
+.wr-theme-pistachio {
+  --wr-bg: #DDF2C9;
+  --wr-ink: #12240A;
+  --wr-muted: rgba(18, 36, 10, 0.64);
+  --wr-accent: #0B6E4F;
+  --wr-card: rgba(18, 36, 10, 0.06);
+  --wr-line: rgba(18, 36, 10, 0.16);
+  --wr-shape-a: #0B6E4F;
+  --wr-shape-b: #1F4FE0;
+  --wr-shape-c: #F9F871;
+}
+
+.wr-theme-emerald {
+  --wr-bg: #0B6E4F;
+  --wr-accent: #F9F871;
+  --wr-card: rgba(255, 255, 255, 0.1);
+  --wr-line: rgba(255, 255, 255, 0.22);
+  --wr-shape-a: #F9F871;
+  --wr-shape-b: #053D2C;
+  --wr-shape-c: #1FBF8F;
+}
+
+.wr-theme-navy {
+  --wr-bg: #0A1A4A;
+  --wr-accent: #5FE3B3;
+  --wr-shape-a: #5FE3B3;
+  --wr-shape-b: #F9F871;
+  --wr-shape-c: #1F4FE0;
+}
+
+.wr-theme-seafoam {
+  --wr-bg: #A8F0D1;
+  --wr-ink: #052A1E;
+  --wr-muted: rgba(5, 42, 30, 0.68);
+  --wr-accent: #1F4FE0;
+  --wr-card: rgba(5, 42, 30, 0.08);
+  --wr-line: rgba(5, 42, 30, 0.2);
+  --wr-shape-a: #1F4FE0;
+  --wr-shape-b: #1FBF8F;
+  --wr-shape-c: #F9F871;
+}
+
+/* ---- 2025 · Sunset ------------------------------------------------------ */
+
+.wr-theme-coral {
+  --wr-bg: #FF5A5F;
+  --wr-ink: #1F0608;
+  --wr-muted: rgba(31, 6, 8, 0.7);
+  --wr-accent: #1F0608;
+  --wr-card: rgba(31, 6, 8, 0.1);
+  --wr-line: rgba(31, 6, 8, 0.22);
+  --wr-shape-a: #FFD23F;
+  --wr-shape-b: #7A0F2E;
+  --wr-shape-c: #FFB3A8;
+}
+
+.wr-theme-gold {
+  --wr-bg: #FFC53D;
+  --wr-ink: #2A1300;
+  --wr-muted: rgba(42, 19, 0, 0.7);
+  --wr-accent: #2A1300;
+  --wr-card: rgba(42, 19, 0, 0.1);
+  --wr-line: rgba(42, 19, 0, 0.22);
+  --wr-shape-a: #FF6B2C;
+  --wr-shape-b: #D81E5B;
+  --wr-shape-c: #FFF0B8;
+}
+
+.wr-theme-plum {
+  --wr-bg: #3A0D2E;
+  --wr-accent: #FF8A3D;
+  --wr-shape-a: #FF8A3D;
+  --wr-shape-b: #D81E5B;
+  --wr-shape-c: #FFD23F;
+}
+
+.wr-theme-tangerine {
+  --wr-bg: #FF7A1A;
+  --wr-ink: #240C00;
+  --wr-muted: rgba(36, 12, 0, 0.7);
+  --wr-accent: #240C00;
+  --wr-card: rgba(36, 12, 0, 0.1);
+  --wr-line: rgba(36, 12, 0, 0.22);
+  --wr-shape-a: #FFE066;
+  --wr-shape-b: #8E1B3E;
+  --wr-shape-c: #FFC09A;
+}
+
+.wr-theme-rose {
+  --wr-bg: #FFD9DF;
+  --wr-ink: #2A0A14;
+  --wr-muted: rgba(42, 10, 20, 0.62);
+  --wr-accent: #D81E5B;
+  --wr-card: rgba(42, 10, 20, 0.06);
+  --wr-line: rgba(42, 10, 20, 0.16);
+  --wr-shape-a: #D81E5B;
+  --wr-shape-b: #FF7A1A;
+  --wr-shape-c: #FFC53D;
+}
+
+.wr-theme-crimson {
+  --wr-bg: #C8102E;
+  --wr-accent: #FFD23F;
+  --wr-card: rgba(255, 255, 255, 0.1);
+  --wr-line: rgba(255, 255, 255, 0.22);
+  --wr-shape-a: #FFD23F;
+  --wr-shape-b: #6E0A1C;
+  --wr-shape-c: #FF8A3D;
+}
+
+.wr-theme-burgundy {
+  --wr-bg: #4A0B1E;
+  --wr-accent: #FF9F5A;
+  --wr-shape-a: #FF9F5A;
+  --wr-shape-b: #FFD23F;
+  --wr-shape-c: #C8102E;
+}
+
+.wr-theme-sand {
+  --wr-bg: #F6E3C5;
+  --wr-ink: #2A1708;
+  --wr-muted: rgba(42, 23, 8, 0.64);
+  --wr-accent: #D81E5B;
+  --wr-card: rgba(42, 23, 8, 0.07);
+  --wr-line: rgba(42, 23, 8, 0.18);
+  --wr-shape-a: #FF6B2C;
+  --wr-shape-b: #D81E5B;
+  --wr-shape-c: #FFC53D;
+}
+
+/* ---- 2024 · Aurora ------------------------------------------------------ */
+
+.wr-theme-mint {
+  --wr-bg: #9FF5D9;
+  --wr-ink: #06213A;
+  --wr-muted: rgba(6, 33, 58, 0.68);
+  --wr-accent: #06213A;
+  --wr-card: rgba(6, 33, 58, 0.08);
+  --wr-line: rgba(6, 33, 58, 0.2);
+  --wr-shape-a: #06213A;
+  --wr-shape-b: #8B5CFF;
+  --wr-shape-c: #E8FFF7;
+}
+
+.wr-theme-sky {
+  --wr-bg: #3AB8FF;
+  --wr-ink: #04162E;
+  --wr-muted: rgba(4, 22, 46, 0.7);
+  --wr-accent: #04162E;
+  --wr-card: rgba(4, 22, 46, 0.1);
+  --wr-line: rgba(4, 22, 46, 0.22);
+  --wr-shape-a: #5EF2D6;
+  --wr-shape-b: #3B2BB3;
+  --wr-shape-c: #BFE8FF;
+}
+
+.wr-theme-midnight {
+  --wr-bg: #0B1340;
+  --wr-accent: #5EF2D6;
+  --wr-shape-a: #5EF2D6;
+  --wr-shape-b: #3B2BB3;
+  --wr-shape-c: #3AB8FF;
+}
+
+.wr-theme-lavender {
+  --wr-bg: #C9B8FF;
+  --wr-ink: #160B3A;
+  --wr-muted: rgba(22, 11, 58, 0.68);
+  --wr-accent: #160B3A;
+  --wr-card: rgba(22, 11, 58, 0.08);
+  --wr-line: rgba(22, 11, 58, 0.2);
+  --wr-shape-a: #5EF2D6;
+  --wr-shape-b: #3B2BB3;
+  --wr-shape-c: #F0EBFF;
+}
+
+.wr-theme-ice {
+  --wr-bg: #E6F2FF;
+  --wr-ink: #0A1A33;
+  --wr-muted: rgba(10, 26, 51, 0.62);
+  --wr-accent: #3B5BFF;
+  --wr-card: rgba(10, 26, 51, 0.06);
+  --wr-line: rgba(10, 26, 51, 0.16);
+  --wr-shape-a: #3B5BFF;
+  --wr-shape-b: #2EE6C5;
+  --wr-shape-c: #8B5CFF;
+}
+
+.wr-theme-indigo {
+  --wr-bg: #3B2BB3;
+  --wr-accent: #5EF2D6;
+  --wr-card: rgba(255, 255, 255, 0.1);
+  --wr-line: rgba(255, 255, 255, 0.22);
+  --wr-shape-a: #5EF2D6;
+  --wr-shape-b: #1A1066;
+  --wr-shape-c: #3AB8FF;
+}
+
+.wr-theme-ocean {
+  --wr-bg: #0C4A5E;
+  --wr-accent: #9FF5D9;
+  --wr-shape-a: #9FF5D9;
+  --wr-shape-b: #C9B8FF;
+  --wr-shape-c: #1C7A93;
+}
+
+.wr-theme-teal {
+  --wr-bg: #2EE6C5;
+  --wr-ink: #051F2A;
+  --wr-muted: rgba(5, 31, 42, 0.68);
+  --wr-accent: #3B2BB3;
+  --wr-card: rgba(5, 31, 42, 0.08);
+  --wr-line: rgba(5, 31, 42, 0.2);
+  --wr-shape-a: #3B2BB3;
+  --wr-shape-b: #3AB8FF;
+  --wr-shape-c: #D9FFF6;
+}
+
+/* ---- Atmosphere: drifting shapes + film grain --------------------------- */
+
+.wr-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wr-shape {
+  position: absolute;
+  display: block;
+  transition: background-color 0.8s var(--wr-ease), border-color 0.8s var(--wr-ease), transform 1.2s var(--wr-ease);
+}
+
+.wr-shape--a {
+  width: 46vmax;
+  height: 46vmax;
+  top: -18vmax;
+  right: -14vmax;
+  border-radius: 50%;
+  background: var(--wr-shape-a);
+  opacity: 0.9;
+  animation: wr-drift 18s ease-in-out infinite alternate;
+}
+
+.wr-shape--b {
+  width: 34vmax;
+  height: 34vmax;
+  bottom: -16vmax;
+  left: -10vmax;
+  border-radius: 42% 58% 60% 40% / 45% 40% 60% 55%;
+  background: var(--wr-shape-b);
+  opacity: 0.85;
+  animation: wr-morph 14s ease-in-out infinite alternate;
+}
+
+.wr-shape--c {
+  width: 18vmax;
+  height: 18vmax;
+  bottom: 12vh;
+  right: 8vw;
+  border-radius: 50%;
+  background: transparent;
+  border: 2.4vmax solid var(--wr-shape-c);
+  opacity: 0.7;
+  animation: wr-drift 11s ease-in-out infinite alternate-reverse;
+}
+
+/* Intro and finale get softer, glowing orbs instead of flat shapes. */
+.wr-theme-intro .wr-shape--a,
+.wr-theme-finale .wr-shape--a,
+.wr-theme-intro .wr-shape--b,
+.wr-theme-finale .wr-shape--b {
+  filter: blur(80px);
+  opacity: 0.55;
+}
+
+.wr-theme-intro .wr-shape--c,
+.wr-theme-finale .wr-shape--c {
+  filter: blur(60px);
+  background: var(--wr-shape-c);
+  border: none;
+  opacity: 0.3;
+}
+
+/* The busy list slides tone the shapes down so the content stays readable. */
+.wr-theme-blue .wr-shape,
+.wr-theme-green .wr-shape,
+.wr-theme-yellow .wr-shape,
+.wr-theme-cream .wr-shape,
+.wr-theme-violet .wr-shape,
+.wr-theme-plum .wr-shape,
+.wr-theme-rose .wr-shape,
+.wr-theme-crimson .wr-shape,
+.wr-theme-burgundy .wr-shape,
+.wr-theme-sand .wr-shape,
+.wr-theme-midnight .wr-shape,
+.wr-theme-ice .wr-shape,
+.wr-theme-indigo .wr-shape,
+.wr-theme-ocean .wr-shape,
+.wr-theme-teal .wr-shape,
+.wr-theme-ink .wr-shape,
+.wr-theme-newsprint .wr-shape,
+.wr-theme-slate .wr-shape,
+.wr-theme-parchment .wr-shape,
+.wr-theme-grape .wr-shape,
+.wr-theme-cotton .wr-shape,
+.wr-theme-berry .wr-shape,
+.wr-theme-deepsea .wr-shape,
+.wr-theme-soda .wr-shape,
+.wr-theme-winter .wr-shape,
+.wr-theme-spring .wr-shape,
+.wr-theme-summer .wr-shape,
+.wr-theme-fall .wr-shape,
+.wr-theme-forest .wr-shape,
+.wr-theme-pistachio .wr-shape,
+.wr-theme-emerald .wr-shape,
+.wr-theme-navy .wr-shape,
+.wr-theme-seafoam .wr-shape {
+  opacity: 0.28;
+}
+
+.wr-grain {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: wr-grain 1.2s steps(6) infinite;
+}
+
+/* ---- Chrome: progress, brand, close, nav ------------------------------- */
+
+.wr-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 14px clamp(16px, 4vw, 40px) 0;
+}
+
+.wr-progress {
+  display: flex;
+  gap: 5px;
+}
+
+.wr-progress-seg {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--wr-line);
+}
+
+.wr-progress-seg > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--wr-ink);
+}
+
+.wr-progress-seg.is-done > span {
+  width: 100%;
+}
+
+.wr-progress-seg.is-current > span {
+  animation: wr-fill 0.9s var(--wr-ease) forwards;
+}
+
+.wr-top-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.wr-top-brand {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.wr-top-brand em {
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.wr-top-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--wr-muted);
+}
+
+.wr-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: var(--wr-ink);
+  background: var(--wr-card);
+  border: 1px solid var(--wr-line);
+}
+
+.wr-close:hover {
+  color: var(--wr-bg);
+  background: var(--wr-ink);
+}
+
+.wr-nav {
+  position: absolute;
+  right: clamp(16px, 4vw, 40px);
+  bottom: clamp(16px, 3vh, 28px);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.wr-nav-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--wr-line);
+  background: var(--wr-card);
+  color: var(--wr-ink);
+  font-size: 18px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s var(--wr-ease), background 0.2s ease, color 0.2s ease;
+}
+
+.wr-nav-btn:hover:not(:disabled) {
+  transform: scale(1.06);
+  color: var(--wr-bg);
+  background: var(--wr-ink);
+}
+
+.wr-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---- Stage -------------------------------------------------------------- */
+
+.wr-stage {
+  position: absolute;
+  inset: 76px 0 0;
+  z-index: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 4vh, 48px) clamp(20px, 6vw, 80px) 110px;
+  cursor: pointer;
+  scrollbar-width: thin;
+  scrollbar-color: var(--wr-line) transparent;
+}
+
+.wr-stage > * {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Entrance choreography. Every animated element carries --i for its beat. */
+.wr-in {
+  opacity: 0;
+  animation: wr-rise 0.8s var(--wr-ease) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+
+.wr-pop {
+  opacity: 0;
+  animation: wr-pop 1s var(--wr-ease) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+
+/* ---- Typography --------------------------------------------------------- */
+
+.wr-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+}
+
+.wr-headline {
+  margin-top: 10px;
+  font-size: clamp(40px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.wr-giant {
+  margin-top: 12px;
+  font-size: clamp(52px, 10vw, 136px);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.wr-giant--album {
+  font-size: clamp(40px, 7vw, 96px);
+}
+
+.wr-byline {
+  margin-top: 12px;
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.wr-lede {
+  margin-top: 22px;
+  max-width: 560px;
+  font-size: clamp(17px, 1.8vw, 21px);
+  line-height: 1.45;
+  color: var(--wr-muted);
+}
+
+.wr-lede strong,
+.wr-sub strong,
+.wr-callout strong {
+  color: var(--wr-ink);
+  font-weight: 700;
+}
+
+.wr-sub {
+  margin-top: 14px;
+  font-size: clamp(16px, 1.6vw, 19px);
+  color: var(--wr-muted);
+}
+
+.wr-callout {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--wr-card);
+  border: 1px solid var(--wr-line);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--wr-muted);
+}
+
+.wr-hint {
+  margin-top: 40px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+}
+
+.wr-hint::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: var(--wr-accent);
+  vertical-align: middle;
+  animation: wr-blink 1.4s ease-in-out infinite;
+}
+
+/* ---- Art ---------------------------------------------------------------- */
+
+.wr-art {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--wr-card);
+}
+
+.wr-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wr-art--round {
+  border-radius: 50%;
+}
+
+.wr-art--empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--wr-shape-a), var(--wr-shape-b));
+}
+
+.wr-art--empty span {
+  font-size: 2.2em;
+  font-weight: 800;
+  color: var(--wr-bg);
+  mix-blend-mode: hard-light;
+}
+
+/* ---- Intro -------------------------------------------------------------- */
+
+.wr-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 76px - 160px);
+  text-align: center;
+}
+
+.wr-year {
+  display: flex;
+  margin-top: 8px;
+  font-size: clamp(120px, 26vw, 340px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.07em;
+}
+
+.wr-year-digit {
+  display: inline-block;
+  opacity: 0;
+  background: linear-gradient(170deg, var(--yr-a) 0%, var(--yr-b) 48%, var(--yr-c) 100%);
+  background-size: 100% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    wr-digit 1.1s var(--wr-ease) forwards,
+    wr-sheen 6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * 110ms + 150ms), 0s;
+}
+
+.wr-wordmark {
+  margin-top: 4px;
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-size: clamp(48px, 8vw, 104px);
+  line-height: 1;
+}
+
+.wr-center .wr-lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---- Numbers ------------------------------------------------------------ */
+
+.wr-hero-stat {
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(24px, 5vh, 56px);
+}
+
+.wr-hero-stat-num {
+  font-size: clamp(96px, 20vw, 260px);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-hero-stat-label {
+  margin-top: 10px;
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-size: clamp(26px, 3.4vw, 42px);
+}
+
+.wr-hero-stat-note {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--wr-muted);
+}
+
+.wr-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: clamp(24px, 5vh, 48px);
+}
+
+.wr-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 2px solid var(--wr-ink);
+}
+
+.wr-stat-num {
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-stat-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- Reveal (top artist / top album) ----------------------------------- */
+
+.wr-reveal {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) 1.1fr;
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  min-height: calc(100vh - 76px - 160px);
+}
+
+.wr-reveal--flip .wr-reveal-art {
+  order: 2;
+}
+
+.wr-reveal-art {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  justify-self: center;
+}
+
+.wr-reveal-art .wr-art {
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  border: 6px solid var(--wr-ink);
+}
+
+.wr-reveal-art--square .wr-art {
+  border-radius: 6px;
+  transform: rotate(-4deg);
+}
+
+.wr-badge-num {
+  position: absolute;
+  top: 2%;
+  left: -2%;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 9vw, 104px);
+  height: clamp(72px, 9vw, 104px);
+  border-radius: 50%;
+  background: var(--wr-ink);
+  color: var(--wr-bg);
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  transform: rotate(-12deg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Ranked lists (top artists) ---------------------------------------- */
+
+.wr-rank-feature {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 28px);
+  margin-top: 28px;
+  padding: 18px 22px;
+  border-radius: 24px;
+  background: var(--wr-accent);
+  color: #12101A;
+}
+
+.wr-rank-feature .wr-rank-num {
+  font-size: clamp(56px, 8vw, 96px);
+  color: #12101A;
+}
+
+.wr-rank-feature-art {
+  width: clamp(76px, 10vw, 120px);
+  flex-shrink: 0;
+}
+
+.wr-rank-feature .wr-rank-title {
+  font-size: clamp(28px, 4vw, 52px);
+}
+
+.wr-rank-feature .wr-rank-sub {
+  color: rgba(18, 16, 26, 0.7);
+}
+
+.wr-rank-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 28px;
+  margin-top: 18px;
+  list-style: none;
+}
+
+.wr-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--wr-line);
+}
+
+.wr-rank-row .wr-art {
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.wr-rank-num {
+  min-width: 1.4em;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--wr-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-rank-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.wr-rank-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-rank-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--wr-muted);
+}
+
+.wr-rank-value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ---- Albums grid -------------------------------------------------------- */
+
+.wr-album-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 22px 18px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.wr-album {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wr-album--first {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.wr-album-art {
+  position: relative;
+}
+
+.wr-album-art .wr-art {
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.wr-album-rank {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--wr-ink);
+  color: var(--wr-bg);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.wr-album--first .wr-album-rank {
+  min-width: 56px;
+  height: 56px;
+  font-size: 26px;
+  background: var(--wr-accent);
+  color: #fff;
+}
+
+.wr-album-title {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wr-album--first .wr-album-title {
+  font-size: clamp(22px, 2.6vw, 32px);
+  letter-spacing: -0.03em;
+}
+
+.wr-album-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--wr-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Tracks of the Cycle ------------------------------------------------ */
+
+.wr-toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.wr-toc {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--wr-card);
+  border: 1px solid var(--wr-line);
+  transition: transform 0.25s var(--wr-ease), background 0.25s ease;
+}
+
+.wr-toc:hover {
+  transform: translateY(-4px) rotate(-1deg);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.wr-toc .wr-art {
+  border-radius: 8px;
+}
+
+.wr-toc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.wr-toc-cycle {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--wr-accent);
+}
+
+.wr-toc-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wr-toc-artist {
+  font-size: 13px;
+  color: var(--wr-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Portrait grids (Artist of the Cycle, Best New Artist) ------------- */
+
+.wr-portrait-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 26px 18px;
+  margin-top: 32px;
+  list-style: none;
+}
+
+.wr-portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.wr-portrait-art {
+  position: relative;
+  width: 100%;
+  max-width: 124px;
+}
+
+.wr-portrait-art .wr-art {
+  border: 3px solid transparent;
+  transition: transform 0.3s var(--wr-ease);
+}
+
+.wr-portrait:hover .wr-art {
+  transform: scale(1.05);
+}
+
+.wr-portrait--crowned .wr-art {
+  border-color: var(--wr-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wr-accent) 22%, transparent), 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.wr-portrait-badge {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--wr-accent);
+  color: #08140E;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wr-portrait-name {
+  margin-top: 10px;
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-portrait-cycle {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+}
+
+.wr-portrait-grid--bna .wr-portrait:nth-child(odd) .wr-portrait-art {
+  transform: rotate(-3deg);
+}
+
+.wr-portrait-grid--bna .wr-portrait:nth-child(even) .wr-portrait-art {
+  transform: rotate(3deg);
+}
+
+.wr-portrait-grid--bna .wr-art {
+  border-color: var(--wr-ink);
+}
+
+/* ---- Seasons: one slide each ------------------------------------------- */
+
+.wr-season {
+  position: relative;
+}
+
+/* The big drawn mark behind each season. Sun and snowflake turn slowly; the
+   flower and leaf sway. */
+.wr-season-glyph {
+  position: absolute;
+  top: -40px;
+  right: -20px;
+  width: clamp(200px, 30vw, 380px);
+  height: auto;
+  color: var(--wr-accent);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.wr-glyph--winter.wr-season-glyph,
+.wr-glyph--summer.wr-season-glyph {
+  animation: wr-spin 60s linear infinite;
+}
+
+.wr-glyph--spring.wr-season-glyph,
+.wr-glyph--fall.wr-season-glyph {
+  transform-origin: 50% 90%;
+  animation: wr-sway 6s ease-in-out infinite alternate;
+}
+
+.wr-season-head {
+  position: relative;
+}
+
+/* Season timeline: the year as four segments across the top of each season
+   slide and chapter. Past seasons are filled, this one fills in as the slide
+   opens, and the rest wait as an outline. */
+.wr-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 640px;
+  list-style: none;
+}
+
+.wr-timeline-seg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wr-timeline-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+.wr-timeline-label .wr-glyph {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.wr-timeline-seg.is-past .wr-timeline-label {
+  opacity: 0.85;
+}
+
+.wr-timeline-seg.is-current .wr-timeline-label {
+  opacity: 1;
+  color: var(--wr-ink);
+  font-weight: 500;
+}
+
+.wr-timeline-track {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--wr-line);
+}
+
+.wr-timeline-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--wr-ink);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.wr-timeline-seg.is-past .wr-timeline-fill {
+  transform: scaleX(1);
+  opacity: 0.35;
+}
+
+.wr-timeline-seg.is-current .wr-timeline-fill {
+  background: var(--wr-accent);
+  animation: wr-meter 1s var(--wr-ease) 0.35s both;
+}
+
+.wr-timeline--chapter {
+  max-width: 560px;
+}
+
+.wr-timeline--chapter .wr-timeline-seg.is-past .wr-timeline-fill {
+  opacity: 0.22;
+}
+
+.wr-timeline--chapter .wr-timeline-seg.is-current .wr-timeline-label {
+  color: var(--chapter);
+}
+
+.wr-timeline--chapter .wr-timeline-seg.is-current .wr-timeline-fill {
+  background: var(--chapter);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--chapter) 70%, transparent);
+}
+
+.wr-season-name {
+  margin-top: 22px;
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(84px, 14vw, 180px);
+  /* Spring and Summer hang p/g/y well below the baseline; a tighter line
+     height lets them run into the meta line underneath. */
+  line-height: 1.05;
+  padding-bottom: 0.06em;
+  letter-spacing: -0.02em;
+}
+
+.wr-season-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--wr-muted);
+}
+
+.wr-season-range {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--wr-ink);
+  color: var(--wr-bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.wr-season-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.wr-season-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--wr-card);
+  border: 1px solid var(--wr-line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.wr-season-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+}
+
+.wr-season-artist {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.wr-season-portrait {
+  width: min(220px, 70%);
+  border: 4px solid var(--wr-ink);
+}
+
+.wr-season-artist > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.wr-season-artist-name {
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.wr-season-artist-sub {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--wr-muted);
+}
+
+.wr-season-runners {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wr-line);
+}
+
+.wr-season-runners ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+.wr-season-runners li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.wr-season-runners li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-season-runners em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--wr-muted);
+}
+
+.wr-season-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.wr-season-album {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.wr-season-album .wr-art {
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.wr-season-album > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wr-season-album-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.wr-season-album-sub {
+  font-size: 13px;
+  color: var(--wr-muted);
+}
+
+.wr-season-ones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.wr-season-ones li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wr-season-ones .wr-art {
+  border-radius: 8px;
+}
+
+.wr-season-one-title {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wr-season-one-sub,
+.wr-season-one-when {
+  font-size: 12px;
+  color: var(--wr-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-season-one-when {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wr-accent);
+}
+
+.wr-season-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wr-season-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  background: var(--wr-card);
+  border: 1px solid var(--wr-line);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.wr-season-chip > .wr-art {
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.wr-season-chip--crown {
+  background: var(--wr-ink);
+  color: var(--wr-bg);
+  border-color: transparent;
+}
+
+/* ---- Story chapters ----------------------------------------------------- */
+
+.wr-chapter--winter { --chapter: #9CC3FF; }
+.wr-chapter--spring { --chapter: #FF8FB8; }
+.wr-chapter--summer { --chapter: #FFB627; }
+.wr-chapter--fall   { --chapter: #E4733A; }
+
+.wr-chapter {
+  position: relative;
+  --wr-accent: var(--chapter);
+}
+
+/* Lives in the stage's flow but paints the whole screen behind it. */
+.wr-chapter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  filter: blur(60px) saturate(1.4);
+  opacity: 0.5;
+  transform: scale(1.3);
+  animation: wr-backdrop 1.4s var(--wr-ease) both;
+  pointer-events: none;
+}
+
+.wr-chapter-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--chapter) 30%, transparent), transparent 60%),
+    linear-gradient(to bottom, rgba(12, 11, 16, 0.35), rgba(12, 11, 16, 0.9));
+}
+
+.wr-chapter-eyebrow {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-kicker {
+  margin-top: 18px;
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-size: clamp(22px, 2.4vw, 30px);
+  color: var(--chapter);
+}
+
+.wr-chapter-title {
+  margin-top: 4px;
+  font-size: clamp(48px, 7.5vw, 104px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+
+.wr-chapter-body {
+  margin-top: 16px;
+  max-width: 540px;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.5;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 64px);
+  min-height: calc(100vh - 76px - 160px);
+}
+
+.wr-chapter-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.wr-chapter-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wr-chapter-cover {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.wr-chapter-cover .wr-art {
+  border-radius: 10px;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.wr-chapter-cover-tag {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--chapter);
+  color: #0C0B10;
+  font-size: 22px;
+  font-weight: 800;
+  transform: rotate(-10deg);
+}
+
+.wr-chapter-caption {
+  font-size: 15px;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-caption strong {
+  display: block;
+  font-size: 20px;
+  color: var(--wr-ink);
+}
+
+.wr-chapter-share {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+}
+
+.wr-chapter-share-num {
+  font-size: clamp(56px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--chapter);
+}
+
+.wr-chapter-share-num small {
+  /* The big number's tight tracking pulls whatever follows it in, so the
+     fraction gets its own gap and normal tracking. */
+  margin-left: 0.12em;
+  font-size: 0.45em;
+  color: var(--wr-muted);
+  letter-spacing: 0;
+}
+
+.wr-chapter-share-label {
+  font-size: 15px;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-share-label strong {
+  color: var(--wr-ink);
+}
+
+.wr-chapter-meter {
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--wr-line);
+  overflow: hidden;
+}
+
+.wr-chapter-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chapter);
+  transform-origin: left;
+  animation: wr-meter 1.2s var(--wr-ease) 0.6s both;
+}
+
+.wr-chapter-songs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 22px;
+  list-style: none;
+}
+
+.wr-chapter-songs li {
+  display: grid;
+  grid-template-columns: 40px 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 12px;
+  background: var(--wr-card);
+}
+
+.wr-chapter-rank {
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--chapter);
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-chapter-songs .wr-art {
+  border-radius: 6px;
+}
+
+.wr-chapter-song {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wr-chapter-song strong,
+.wr-chapter-song em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-chapter-song strong {
+  font-size: 15px;
+}
+
+.wr-chapter-song em {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-more {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-aotc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-aotc .wr-art {
+  width: 34px;
+}
+
+.wr-chapter-aotc strong {
+  margin-left: 4px;
+  color: var(--wr-ink);
+}
+
+.wr-chapter-verdict {
+  margin-top: 24px;
+  font-size: 16px;
+  color: var(--wr-muted);
+}
+
+.wr-chapter-verdict strong {
+  color: var(--chapter);
+}
+
+/* Versus: two corners and a "vs" in the middle. */
+.wr-versus {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(40px, 8vw, 120px);
+  margin-top: 32px;
+}
+
+.wr-versus-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 24px 18px;
+  border-radius: 24px;
+  background: var(--wr-card);
+  border: 1px solid var(--wr-line);
+}
+
+.wr-versus-side .wr-art {
+  width: min(180px, 70%);
+  margin-bottom: 12px;
+  filter: grayscale(0.6);
+}
+
+.wr-versus-side.is-leader {
+  border-color: var(--chapter);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--chapter) 25%, transparent);
+}
+
+.wr-versus-side.is-leader .wr-art {
+  filter: none;
+}
+
+.wr-versus-name {
+  font-size: clamp(20px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.wr-versus-count {
+  font-size: clamp(64px, 8vw, 104px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.wr-versus-side.is-leader .wr-versus-count {
+  color: var(--chapter);
+}
+
+.wr-versus-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+}
+
+.wr-versus-best {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--wr-muted);
+}
+
+.wr-versus-vs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-size: clamp(48px, 6vw, 80px);
+  color: var(--chapter);
+}
+
+/* Era: one card per cycle in the run. */
+.wr-era {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+  list-style: none;
+}
+
+.wr-era-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--wr-card);
+  border: 1px solid var(--wr-line);
+}
+
+.wr-era-card .wr-art {
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+
+.wr-era-part {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--chapter);
+}
+
+.wr-era-cycle {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--wr-muted);
+}
+
+.wr-era-one {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wr-era-one strong {
+  font-size: 16px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wr-era-one em {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--wr-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-era-aotc {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12px;
+  color: var(--wr-muted);
+}
+
+/* ---- Finale summary card ----------------------------------------------- */
+
+.wr-summary-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.wr-summary {
+  width: min(540px, 100%);
+  padding: 22px;
+  border-radius: 28px;
+  background:
+    linear-gradient(#111019, #111019) padding-box,
+    linear-gradient(140deg, var(--yr-a), var(--yr-b) 45%, var(--yr-c)) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), 0 0 120px color-mix(in srgb, var(--yr-b) 18%, transparent);
+  cursor: default;
+}
+
+.wr-summary-hero {
+  position: relative;
+}
+
+.wr-summary-hero .wr-art {
+  border-radius: 18px;
+  aspect-ratio: 16 / 11;
+}
+
+.wr-summary-hero .wr-art img {
+  object-position: center 25%;
+}
+
+.wr-summary-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(to top, rgba(17, 16, 25, 0.92), transparent 60%);
+}
+
+.wr-summary-brand {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.wr-summary-brand span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 240, 0.7);
+}
+
+.wr-summary-brand strong {
+  font-family: var(--wr-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1;
+}
+
+.wr-summary h3 {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 240, 0.55);
+}
+
+/* minmax(0, 1fr), not 1fr — a plain 1fr track won't shrink below its longest
+   unbreakable line, which is how a long album title pushed the column out of
+   the card. */
+.wr-summary-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.wr-summary-list ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.wr-summary-list li {
+  display: grid;
+  grid-template-columns: 14px 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+}
+
+.wr-summary-rank {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--yr-a);
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-summary-thumb {
+  width: 38px;
+  border-radius: 6px;
+}
+
+.wr-summary-thumb.wr-art--round {
+  border-radius: 50%;
+}
+
+.wr-summary-thumb.wr-art--empty span {
+  font-size: 15px;
+}
+
+.wr-summary-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wr-summary-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.wr-summary-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(247, 245, 240, 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.wr-summary-stats strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.wr-summary-foot {
+  margin-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 240, 0.45);
+}
+
+.wr-summary-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.wr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--wr-ink);
+  color: var(--wr-bg);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s var(--wr-ease);
+}
+
+.wr-btn:hover {
+  transform: scale(1.04);
+  color: var(--wr-bg);
+}
+
+.wr-btn--ghost {
+  background: transparent;
+  color: var(--wr-ink);
+  border: 1px solid var(--wr-line);
+}
+
+.wr-btn--ghost:hover {
+  color: var(--wr-ink);
+}
+
+/* ---- Loading / error ---------------------------------------------------- */
+
+.wr-status {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  height: 100%;
+  font-size: 17px;
+  color: var(--wr-muted);
+  text-align: center;
+  padding: 24px;
+}
+
+.wr-loader {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 40px;
+}
+
+.wr-loader span {
+  width: 8px;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(var(--yr-a), var(--yr-b));
+  animation: wr-eq 0.9s ease-in-out infinite alternate;
+}
+
+.wr-loader span:nth-child(2) { animation-delay: -0.3s; }
+.wr-loader span:nth-child(3) { animation-delay: -0.6s; }
+
+/* ---- Keyframes ---------------------------------------------------------- */
+
+@keyframes wr-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes wr-pop {
+  0%   { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+  60%  { opacity: 1; transform: scale(1.04) rotate(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes wr-digit {
+  0%   { opacity: 0; transform: translateY(60%) rotate(8deg) scale(0.9); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes wr-sheen {
+  from { background-position: 0 0; }
+  to   { background-position: 0 100%; }
+}
+
+@keyframes wr-fill {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+@keyframes wr-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-4vw, 5vh) scale(1.08); }
+}
+
+@keyframes wr-morph {
+  from { border-radius: 42% 58% 60% 40% / 45% 40% 60% 55%; transform: rotate(0deg); }
+  to   { border-radius: 60% 40% 35% 65% / 55% 60% 40% 45%; transform: rotate(25deg) translate(3vw, -2vh); }
+}
+
+@keyframes wr-grain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-5%, 3%); }
+  40%  { transform: translate(4%, -4%); }
+  60%  { transform: translate(-3%, 5%); }
+  80%  { transform: translate(5%, 2%); }
+  100% { transform: translate(-2%, -3%); }
+}
+
+@keyframes wr-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wr-sway {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(6deg); }
+}
+
+@keyframes wr-backdrop {
+  from { opacity: 0; transform: scale(1.5); }
+  to   { opacity: 0.5; transform: scale(1.3); }
+}
+
+@keyframes wr-meter {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes wr-blink {
+  50% { opacity: 0.2; }
+}
+
+@keyframes wr-eq {
+  from { transform: scaleY(0.25); }
+  to   { transform: scaleY(1); }
+}
+
+/* ---- Responsive --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .wr-album-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .wr-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .wr-reveal {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    min-height: 0;
+  }
+
+  .wr-reveal--flip .wr-reveal-art {
+    order: 0;
+  }
+
+  .wr-reveal-art {
+    max-width: 260px;
+  }
+
+  .wr-rank-list {
+    grid-template-columns: 1fr;
+  }
+
+  .wr-album-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wr-toc-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wr-portrait-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px 12px;
+  }
+
+  .wr-top-count {
+    display: none;
+  }
+
+  /* Chapters stack: cover above the story, era cards two to a row. */
+  .wr-chapter-split {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .wr-chapter-cover {
+    max-width: 240px;
+  }
+
+  .wr-era {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wr-versus {
+    gap: 40px;
+  }
+
+  /* The timeline keeps all four segments; only the labels shrink. */
+  .wr-timeline-label {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .wr-timeline-label .wr-glyph {
+    display: none;
+  }
+
+  /* Seasons stack into one column. */
+  .wr-season-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wr-season-glyph {
+    top: -10px;
+    right: -30px;
+  }
+
+  /* Phones: one list above the other, so neither column is squeezed. */
+  .wr-summary-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .wr-nav-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped *,
+  .wrapped *::before,
+  .wrapped *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The ✕ on the loading / not-found screens, which have no top bar to sit in. */
+.wr-close--floating {
+  position: absolute;
+  top: 18px;
+  right: clamp(16px, 4vw, 40px);
+  z-index: 3;
+}

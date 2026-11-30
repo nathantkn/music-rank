@@ -147,3 +147,19 @@ export const highlightsQuery = (cycleId) => ({
   queryFn: () => getJson(`/api/cycles/${cycleId}/highlights`),
   enabled: cycleId != null,
 })
+
+// A year-end edition. A year with no edition resolves to null rather than an
+// error, the same "definitive no" treatment as a missing artist.
+export const wrappedQuery = (year) => ({
+  queryKey: ['wrapped', year],
+  queryFn: () => getJson(`/api/wrapped/${year}`, { notFound: null }),
+  // The year is closed history once it's computed; no need to refetch on focus.
+  staleTime: 5 * 60 * 1000,
+})
+
+// Every edition as a gallery card, newest first.
+export const wrappedEditionsQuery = () => ({
+  queryKey: ['wrapped'],
+  queryFn: () => getJson('/api/wrapped'),
+  staleTime: 5 * 60 * 1000,
+})

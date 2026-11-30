@@ -25,6 +25,8 @@ import {
   computeArtistDirectory,
 } from './services/artistService.js';
 
+import { computeWrapped, listWrappedEditions } from './services/wrappedService.js';
+
 import {
   computeArtistsWithMostTrackOfCycle,
   computeArtistsWithMostArtistOfCycle,
@@ -521,7 +523,36 @@ app.get('/api/artists/:id', async (req, res, next) => {
   }
 });
 
-// 8) HEALTH
+// 8) WRAPPED
+// One year-end edition per year. A year with no edition defined is a 404, not
+// an empty payload — there's nothing to wrap.
+app.get('/api/wrapped', async (req, res, next) => {
+  try {
+    res.json(await listWrappedEditions());
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get('/api/wrapped/:year', async (req, res, next) => {
+  try {
+    const year = Number(req.params.year);
+    if (!Number.isInteger(year)) {
+      return res.status(400).json({ error: 'Year must be an integer.' });
+    }
+
+    const wrapped = await computeWrapped(year);
+    if (!wrapped) {
+      return res.status(404).json({ error: `No Wrapped for ${year}.` });
+    }
+
+    res.json(wrapped);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 9) HEALTH
 // The client's error screen polls this to find out when the database has woken
 // back up, so it has to touch the database rather than just return 200 for a
 // live process.
