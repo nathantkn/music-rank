@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import '../styles/CycleStats.css'
 import { getAlbumImage } from '../lib/nominations'
 import { apiFetch, highlightsQuery } from '../lib/api'
+import { useIsAdmin } from './EditorAccess'
 import { ordinal } from '../lib/format'
 import { invalidateAll } from '../lib/queryClient'
 
@@ -75,6 +76,7 @@ export default function CycleStats({ cycleId }) {
     const [stats, setStats] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+    const admin = useIsAdmin()
 
     // Shares a cache entry with the home hero, which asks for the same
     // highlights when this cycle is the one it features.
@@ -149,9 +151,11 @@ export default function CycleStats({ cycleId }) {
                 <span className="awards-computed">
                     {error || 'No awards for this cycle yet.'}
                 </span>
-                <button className="btn-outline" onClick={computeStats}>
-                    Compute stats
-                </button>
+                {admin && (
+                    <button className="btn-outline" onClick={computeStats}>
+                        Compute stats
+                    </button>
+                )}
             </div>
         )
     }
@@ -192,9 +196,11 @@ export default function CycleStats({ cycleId }) {
                 <span className="awards-computed">
                     {error || (computedAt ? `Awards date: ${computedAt}` : 'Awards finished')}
                 </span>
-                <button className="btn-outline" onClick={computeStats}>
-                    Recompute
-                </button>
+                {admin && (
+                    <button className="btn-outline" onClick={computeStats}>
+                        Recompute
+                    </button>
+                )}
             </div>
         </div>
     )

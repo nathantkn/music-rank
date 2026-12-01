@@ -4,6 +4,7 @@
 
 import { DATABASE_UNAVAILABLE } from '../../shared/apiErrors.js'
 import { markConnectionDown } from './connection.js'
+import { getAdminPassword, lock, requestUnlock } from './admin.js'
 
 // Every failure that leaves this module is one of these, so a caller can ask
 // what kind of failure it was instead of pattern-matching a message string.
@@ -34,11 +35,51 @@ async function toApiError(url, res) {
 
 const UNREACHABLE_STATUSES = new Set([502, 503, 504])
 
-// Drop-in for fetch that notices an unreachable database on the way past. It
-// still hands back the raw Response, so the views that do their own res.ok /
-// status checks keep working as written — they just don't each need to know
-// what a sleeping database looks like.
+// Writes carry the admin password. When one is refused, the unlock dialog
+// opens and the write is retried once someone gets in, so views never have to
+// know about the password: a refused save asks, retries, and hands back the
+// retried response.
+const MAX_UNLOCK_ATTEMPTS = 3
+
+function isWrite(options) {
+  const method = (options?.method ?? 'GET').toUpperCase()
+  return method !== 'GET' && method !== 'HEAD'
+}
+
+function withPassword(options, password) {
+  const headers = new Headers(options?.headers)
+  if (password) headers.set('Authorization', `Bearer ${password}`)
+  return { ...options, headers }
+}
+
+// Drop-in for fetch that adds the admin password to writes and notices an
+// unreachable database on the way past. It still hands back the raw Response,
+// so the views that do their own res.ok / status checks keep working as
+// written. If the user dismisses the unlock dialog, they get the 401 like any
+// other failed request.
 export async function apiFetch(url, options) {
+  if (!isWrite(options)) return send(url, options)
+
+  for (let attempt = 1; ; attempt++) {
+    const password = getAdminPassword()
+    const res = await send(url, withPassword(options, password))
+    if (res.status !== 401 || attempt > MAX_UNLOCK_ATTEMPTS) return res
+
+    // Saves can run in parallel. If another one unlocked while this request
+    // was in flight, retry with the new password instead of asking again.
+    if (getAdminPassword() !== password) continue
+
+    const unlocked = await requestUnlock(password ? 'rejected' : 'required')
+    if (!unlocked) {
+      // A stored password the server refused is stale; drop it so the edit
+      // controls hide rather than offering saves that can't succeed.
+      if (password && getAdminPassword() === password) lock()
+      return res
+    }
+  }
+}
+
+async function send(url, options) {
   let res
   try {
     res = await fetch(url, options)

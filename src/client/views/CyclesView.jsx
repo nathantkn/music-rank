@@ -5,10 +5,12 @@ import '../styles/CyclesView.css'
 import { getArtistsString, getAlbumImage } from '../lib/nominations'
 import { apiFetch, cyclesQuery, statsQuery } from '../lib/api'
 import { invalidateAll } from '../lib/queryClient'
+import { useIsAdmin } from '../components/EditorAccess'
 
 export default function CyclesView() {
   const [createOpen, setCreateOpen] = useState(false)
   const [draftName, setDraftName] = useState('')
+  const admin = useIsAdmin()
 
   // /api/stats is the same entry the home hero reads, so arriving here from the
   // home page is a cache hit rather than a second copy of the same request.
@@ -84,12 +86,14 @@ export default function CyclesView() {
             {cycles.length} {cycles.length === 1 ? 'cycle' : 'cycles'} run so far.
           </p>
         </div>
-        <button className="btn-accent cycles-create" onClick={openCreate}>
-          + New cycle
-        </button>
+        {admin && (
+          <button className="btn-accent cycles-create" onClick={openCreate}>
+            + New cycle
+          </button>
+        )}
       </div>
 
-      {createOpen && (
+      {admin && createOpen && (
         <div className="create-panel">
           <h3 className="create-panel-title">Create a new cycle</h3>
           <p className="create-panel-note">

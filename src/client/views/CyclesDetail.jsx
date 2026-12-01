@@ -6,6 +6,7 @@ import Breadcrumb from '../components/Breadcrumb'
 import '../styles/CyclesDetail.css'
 import CycleStats from '../components/CycleStats'
 import { apiFetch } from '../lib/api'
+import { useIsAdmin } from '../components/EditorAccess'
 import { invalidateAll } from '../lib/queryClient'
 
 export default function CyclesDetail() {
@@ -23,6 +24,7 @@ export default function CyclesDetail() {
     const [isEditingName, setIsEditingName] = useState(false)
     const [editedName, setEditedName] = useState('')
     const [confirmingActive, setConfirmingActive] = useState(false)
+    const admin = useIsAdmin()
 
     // Fetch cycle data when component mounts
     useEffect(() => {
@@ -173,7 +175,7 @@ export default function CyclesDetail() {
                 <div className="detail-head">
                     <div>
                         <div className="detail-title-row">
-                            {isEditingName ? (
+                            {admin && isEditingName ? (
                                 <input
                                     type="text"
                                     value={editedName}
@@ -187,13 +189,15 @@ export default function CyclesDetail() {
                             ) : (
                                 <>
                                     <h1 className="detail-title">{selectedCycle.name}</h1>
-                                    <button
-                                        className="icon-btn"
-                                        onClick={startEditingName}
-                                        title="Rename cycle"
-                                    >
-                                        ✎
-                                    </button>
+                                    {admin && (
+                                        <button
+                                            className="icon-btn"
+                                            onClick={startEditingName}
+                                            title="Rename cycle"
+                                        >
+                                            ✎
+                                        </button>
+                                    )}
                                     {selectedCycle.isActive && <span className="chip-active">Active</span>}
                                 </>
                             )}
@@ -205,7 +209,7 @@ export default function CyclesDetail() {
 
                     <div className="detail-actions">
                         {/* The confirm takes the whole row — sharing it wraps the buttons onto a second line */}
-                        {confirmingActive ? (
+                        {admin && confirmingActive ? (
                             <div className="confirm-inline">
                                 <span className="confirm-copy">
                                     {activeCycle
@@ -220,14 +224,16 @@ export default function CyclesDetail() {
                         ) : (
                             <>
                                 {/* Editing never required promoting the cycle — only the button was hidden */}
-                                <button
-                                    className="btn-accent"
-                                    onClick={() => navigate(`/cycles/${selectedCycle.id}/edit`)}
-                                >
-                                    Edit rankings
-                                </button>
+                                {admin && (
+                                    <button
+                                        className="btn-accent"
+                                        onClick={() => navigate(`/cycles/${selectedCycle.id}/edit`)}
+                                    >
+                                        Edit rankings
+                                    </button>
+                                )}
 
-                                {!selectedCycle.isActive && (
+                                {admin && !selectedCycle.isActive && (
                                     <button className="btn-outline" onClick={() => setConfirmingActive(true)}>
                                         Make active
                                     </button>
@@ -246,7 +252,7 @@ export default function CyclesDetail() {
                 {nominations.length === 0 ? (
                     <div className="detail-empty">
                         No nominations in this cycle yet.
-                        {selectedCycle.isActive && ' Add tracks from Nominate, then rank them here.'}
+                        {admin && selectedCycle.isActive && ' Add tracks from Nominate, then rank them here.'}
                     </div>
                 ) : (
                     <RankTable nominations={nominations} />

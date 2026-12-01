@@ -8,6 +8,7 @@ import App from './App.jsx'
 import Header from './components/Header.jsx';
 import ConnectionGuard from './components/ConnectionGuard.jsx';
 import { ToastProvider } from './components/Toast.jsx';
+import { UnlockDialog, EditorOnly } from './components/EditorAccess.jsx';
 import CyclesView from './views/CyclesView.jsx';
 import NominateView from './views/NominateView.jsx';
 import CyclesDetail from './views/CyclesDetail.jsx';
@@ -28,9 +29,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Routes>
               <Route path="/" element={<App />} />
               <Route path="/cycles" element={<CyclesView />} />
-              <Route path="/nominate" element={<NominateView />} />
+              <Route path="/nominate" element={<EditorOnly><NominateView /></EditorOnly>} />
               <Route path="/cycles/:cycleId" element={<CyclesDetail />} />
-              <Route path="/cycles/:cycleId/edit" element={<EditNominations />} />
+              <Route path="/cycles/:cycleId/edit" element={<EditorOnly><EditNominations /></EditorOnly>} />
               <Route path="/artists" element={<ArtistsView />} />
               <Route path="/artists/:artistId" element={<ArtistDetail />} />
               <Route path="/stats" element={<StatsPage />} />
@@ -38,6 +39,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="/wrapped/:year" element={<WrappedView />} />
             </Routes>
           </ConnectionGuard>
+          {/* Outside the guard: a save waiting on this dialog must still be
+              answered if the connection screen takes over the page. */}
+          <UnlockDialog />
         </ToastProvider>
       </BrowserRouter>
     </QueryClientProvider>

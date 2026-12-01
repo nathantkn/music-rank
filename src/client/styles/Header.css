@@ -42,6 +42,12 @@
   letter-spacing: -0.01em;
 }
 
+.site-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .site-nav {
   display: flex;
   align-items: center;

@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import express from 'express'
 import db, { isConnectionError, pingDatabase } from './db.js';
-import { DATABASE_UNAVAILABLE } from '../shared/apiErrors.js';
+import { DATABASE_UNAVAILABLE, ADMIN_REQUIRED } from '../shared/apiErrors.js';
+import { createHash, timingSafeEqual } from 'crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -41,6 +42,42 @@ import {
 } from './services/leaderboardService.js';
 
 const app = express();
+
+// Anyone can read; only someone holding ADMIN_PASSWORD can change anything.
+// The check sits in front of every /api route rather than on each write
+// handler, so a write route added later is locked by default instead of
+// depending on someone remembering to protect it.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD) {
+  console.warn('ADMIN_PASSWORD is not set: every write request will be rejected.');
+}
+
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+// Hashing both sides first gives timingSafeEqual equal-length inputs, so the
+// comparison takes the same time whatever was guessed, including its length.
+function isAdminPassword(candidate) {
+  const digest = (value) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(candidate), digest(ADMIN_PASSWORD));
+}
+
+app.use('/api', (req, res, next) => {
+  if (READ_METHODS.has(req.method)) return next();
+
+  const header = req.get('authorization') ?? '';
+  const supplied = header.startsWith('Bearer ') ? header.slice('Bearer '.length) : '';
+  if (ADMIN_PASSWORD && supplied && isAdminPassword(supplied)) return next();
+
+  res.status(401).json({ error: 'Editing requires the admin password.', code: ADMIN_REQUIRED });
+});
+
+// Lets the unlock dialog check a password without having to change anything.
+// It's a POST so the check above guards it: reaching this handler at all means
+// the password was right.
+app.post('/api/auth/check', (req, res) => {
+  res.status(204).end();
+});
+
 app.use(express.json());
 
 // 1) CYCLES
