@@ -17,24 +17,30 @@ export const WRAPPED_STORIES = {
     {
       cycles: [96],
       kicker: 'A milestone',
-      body: 'You graduated, and this cycle was the celebration. These were the songs that played it out.',
+      body: 'In celebration of your graduation, these were the songs that played the final notes at UIC.',
     },
     {
       cycles: [97],
       kicker: 'New music',
       artists: ['Drake'],
-      body: 'Drake came back with a new album, and ICEMAN got a cycle all its own.',
+      body: 'The ICEMAN made his return. With 3 new albums.',
     },
     {
       cycles: [100],
       kicker: 'New music',
       artists: ['Olivia Rodrigo'],
-      body: 'Olivia Rodrigo’s new album landed, and the charts made room for it.',
+      body: 'Olivia Rodrigo’s new album landed: ’you seem so sad for a girl so in love’.',
     },
     {
       cycles: [101],
-      kicker: 'The world tuned in',
-      body: 'The World Cup came around, and the cycle followed it.',
+      kicker: 'World Cup 2026',
+      body: 'The World Cup came around, and the world listened. Here are some songs that highlighted the energetic summer.',
+    },
+    {
+      cycles: [110],
+      kicker: 'New music',
+      artists: ['Don Toliver'],
+      body: 'Don Toliver dropped. Don’t worry, be NITROUS.',
     },
   ],
 
@@ -43,7 +49,7 @@ export const WRAPPED_STORIES = {
       cycles: [71],
       kicker: 'New music',
       artists: ['The Weeknd'],
-      body: 'The Weeknd dropped a new album, and Hurry Up Tomorrow took over a cycle.',
+      body: 'The Weeknd dropped his last album, and Hurry Up Tomorrow took over a cycle.',
     },
     {
       cycles: [74],

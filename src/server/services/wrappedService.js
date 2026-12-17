@@ -15,7 +15,7 @@ export const WRAPPED_EDITIONS = {
   2023: { startCycleId: 29, endCycleId: 45 },
   2024: { startCycleId: 46, endCycleId: 67 },
   2025: { startCycleId: 68, endCycleId: 91 },
-  2026: { startCycleId: 92, endCycleId: null },
+  2026: { startCycleId: 92, endCycleId: 110 },
 };
 
 const TOP_LIMIT = 10;
